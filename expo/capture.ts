@@ -24,7 +24,7 @@ export function takeSlot(store: { get(key: string): string | null; remove(key: s
 /** The parts of a notification response the app reads (expo-notifications' NotificationResponse). */
 export interface Response {
   actionIdentifier: string;
-  notification: { request: { identifier: string; content: { data: unknown } } };
+  notification: { request: { identifier: string; content: { data?: unknown } } };
 }
 
 /**
