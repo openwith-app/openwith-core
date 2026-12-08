@@ -1,0 +1,12 @@
+name: Bug
+description: Something routes or opens the wrong way.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: What happened
+      description: "The link you shared, what you expected, and what happened instead. Map links show a place: use a public place (a landmark, a shop) that shows the same problem, never your home or anyone else's."
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: App, version and iOS version

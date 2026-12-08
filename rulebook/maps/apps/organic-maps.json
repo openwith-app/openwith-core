@@ -1,0 +1,18 @@
+{
+  "targets": [
+    {
+      "id": "organic-maps",
+      "name": "Organic Maps",
+      "kind": "place",
+      "app": "om://map?v=1&ll={lat},{lng}&n={name}",
+      "docs": "https://github.com/organicmaps/organicmaps"
+    },
+    {
+      "id": "organic-maps-search",
+      "name": "Organic Maps",
+      "kind": "place-search",
+      "app": "om://search?query={query}",
+      "docs": "https://github.com/organicmaps/organicmaps"
+    }
+  ]
+}

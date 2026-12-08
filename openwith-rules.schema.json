@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/openwith-app/openwith-core/openwith-rules.schema.json",
+  "title": "OpenWith Rulebook",
+  "description": "Sources read a payload out of a source link; targets accept a payload of one kind. They never reference each other (ADR 0004). Data only, no code (ADR 0005).",
+  "type": "object",
+  "required": ["version", "kinds", "expand", "sources", "targets"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "description": "Major schema version. The engine refuses a version it doesn't know (ADR 0009)."
+    },
+    "kinds": {
+      "description": "Payload kinds, keyed by name (e.g. place). Fields are the only names sources may capture and targets may use.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["required"],
+        "additionalProperties": false,
+        "properties": {
+          "required": {
+            "$ref": "#/$defs/fieldList"
+          },
+          "optional": {
+            "$ref": "#/$defs/fieldList"
+          }
+        }
+      }
+    },
+    "expand": {
+      "description": "Short links, and the only URLs the app ever requests (ADR 0014). Each entry names literal prefixes (host, optionally with a fixed path) and a path regex; the app builds ^https?://<prefix>/(?:<path>), so an entry can match no other host. On device, read each redirect's Location (never a body), route it, and request it only if it matches an expand entry; at most 3 requests. On the web, go straight to the Fallback Cascade.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "prefixes", "path", "examples"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "prefixes": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Literal hosts, each optionally with a fixed path (e.g. goo.gl/maps). No regex: these are the servers the app may contact.",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9-]+(\\.[a-zA-Z0-9-]+)+(/[\\w.~-]+)*$"
+            }
+          },
+          "path": {
+            "type": "string",
+            "description": "A regex for the rest of the path after the prefix and its /. Must be a valid regex on its own."
+          },
+          "opensIn": {
+            "$ref": "#/$defs/id",
+            "description": "The target whose app opens this short link as it is (its own maker's app), so the wrapper can skip Expand when that app is chosen."
+          },
+          "examples": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "kind", "pattern", "examples"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "pattern": {
+            "$ref": "#/$defs/pattern"
+          },
+          "examples": {
+            "description": "Each input must match this source and no other, and yield exactly `expect`.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "required": ["input", "expect"],
+              "additionalProperties": false,
+              "properties": {
+                "input": {
+                  "type": "string"
+                },
+                "expect": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "kind", "docs"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "name": {
+            "type": "string",
+            "description": "The app's name as its maker writes it. Names only, never logos."
+          },
+          "kind": {
+            "type": "string"
+          },
+          "app": {
+            "$ref": "#/$defs/template",
+            "description": "Native-scheme URL template, step 1 of the Fallback Cascade. Its scheme is what the config plugin declares."
+          },
+          "web": {
+            "$ref": "#/$defs/template",
+            "description": "https URL template, step 2 of the Fallback Cascade."
+          },
+          "file": {
+            "enum": ["gpx"],
+            "description": "A built-in serializer (ADR 0012) instead of app/web links: the device sends the file through the share sheet. It must accept the target's kind (gpx: place)."
+          },
+          "docs": {
+            "type": "string",
+            "format": "uri",
+            "description": "Where the target's URL format is documented, or a reproduction."
+          }
+        },
+        "oneOf": [
+          {
+            "required": ["file"],
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["app"]
+                },
+                {
+                  "required": ["web"]
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "required": ["file"]
+            },
+            "anyOf": [
+              {
+                "required": ["app"]
+              },
+              {
+                "required": ["web"]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "fieldList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-zA-Z0-9]*$"
+      },
+      "uniqueItems": true
+    },
+    "pattern": {
+      "type": "string",
+      "description": "ECMAScript regex, always run case-insensitive. Named groups are payload fields; each capture is URL-decoded ('+' means space); empty captures are dropped. Must run on Hermes and Safari: no lookbehind, no duplicate group names, no \\p{}. For an optional field read by lookahead, put the ? inside: (?=(?:...(?<name>...))?), never (?:(?=...))? which never captures."
+    },
+    "template": {
+      "type": "string",
+      "description": "URL with {field} placeholders. Every value is encodeURIComponent-encoded; an absent optional field renders as an empty string. No filters (ADR 0005)."
+    }
+  }
+}

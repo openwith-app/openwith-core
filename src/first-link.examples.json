@@ -1,0 +1,14 @@
+[
+  { "text": "https://maps.apple/p/bH_9MB3~JjGrFC", "link": "https://maps.apple/p/bH_9MB3~JjGrFC" },
+  { "text": "The British Museum\nhttps://maps.apple/p/bH_9MB3~JjGrFC", "link": "https://maps.apple/p/bH_9MB3~JjGrFC" },
+  { "text": "Meet here: https://maps.app.goo.gl/AbC123xyz9.", "link": "https://maps.app.goo.gl/AbC123xyz9" },
+  {
+    "text": "(see https://www.openstreetmap.org/?mlat=51.5&mlon=-0.12) and http://example.com",
+    "link": "https://www.openstreetmap.org/?mlat=51.5&mlon=-0.12"
+  },
+  { "text": "HTTPS://MAPS.APPLE.COM/?ll=1,2, then lunch", "link": "HTTPS://MAPS.APPLE.COM/?ll=1,2" },
+  { "text": "maps.apple.com/?ll=1,2 has no scheme", "link": null },
+  { "text": "ftp://example.com/file and nothing else", "link": null },
+  { "text": "Zero-width no-break space: https://maps.apple/p/x\ufefftail", "link": "https://maps.apple/p/x" },
+  { "text": "", "link": null }
+]

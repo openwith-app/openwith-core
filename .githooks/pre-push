@@ -1,0 +1,24 @@
+#!/bin/sh
+# The gate before anything leaves this machine: only noreply author and committer emails, no co-author trailers or
+# generated-by footers, then npm run check.
+# The maintainer's hook, not a contributor rule: turn it on with `git config core.hooksPath .githooks`. CI runs
+# `npm run check` on every pull request.
+z=0000000000000000000000000000000000000000
+head=$(git rev-parse HEAD)
+while read -r ref local _ remote; do
+  [ "$local" = "$z" ] && continue
+  if [ "$remote" = "$z" ]; then range="$local --not --remotes"; else range="$remote..$local"; fi
+  bad=$(git log --format='%h %ae%n%h %ce' $range | grep -vE ' ([^ ]+@users\.noreply\.github\.com|noreply@github\.com)$')
+  if [ -n "$bad" ]; then
+    echo "Push blocked: commits with a non-noreply author or committer email (use your GitHub noreply address):"; echo "$bad"; exit 1
+  fi
+  bad=$(git log --format='%h' -i -E --grep='^co-authored-by:' --grep='^[^a-z0-9]*generated (with|by)' $range)
+  if [ -n "$bad" ]; then
+    echo "Push blocked: commits with a co-author trailer or generated-by footer:"; echo "$bad"; exit 1
+  fi
+  # The check runs on the working tree, so it must be what is pushed.
+  if [ "$(git rev-parse "$local^{commit}")" != "$head" ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+    echo "Push blocked: check out ${ref#refs/*/} with no uncommitted changes, then push it, so the check runs on what you push."; exit 1
+  fi
+done
+npm run check

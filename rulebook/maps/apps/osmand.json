@@ -1,0 +1,12 @@
+{
+  "targets": [
+    {
+      "id": "osmand",
+      "name": "OsmAnd",
+      "kind": "place",
+      "app": "osmandmaps://?lat={lat}&lon={lng}&z=16&title={name}",
+      "web": "https://osmand.net/map?pin={lat},{lng}#16/{lat}/{lng}",
+      "docs": "https://github.com/osmandapp/OsmAnd"
+    }
+  ]
+}

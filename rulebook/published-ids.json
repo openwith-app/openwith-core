@@ -1,0 +1,18 @@
+[
+  "apple-maps",
+  "apple-maps-search",
+  "apple-maps-short",
+  "google-maps",
+  "google-maps-pin",
+  "google-maps-query",
+  "google-maps-search",
+  "google-maps-short",
+  "google-maps-view",
+  "gpx",
+  "openstreetmap-marker",
+  "organic-maps",
+  "organic-maps-search",
+  "osmand",
+  "waze",
+  "waze-search"
+]

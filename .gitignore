@@ -1,0 +1,32 @@
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# Secrets: never commit. Keep them in the keychain, EAS secrets or Cloudflare.
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.pem
+*.key
+*.mobileprovision
+*.keystore
+credentials.json
+GoogleService-Info.plist
+google-services.json
+.dev.vars
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Build output
+node_modules/
+dist/
+.expo/
+ios/build/
+.wrangler/
+
+# Private working notes (session prompts, plans): never published
+docs/private/
+

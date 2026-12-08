@@ -1,0 +1,3 @@
+# Capture in the share extension, dispatch in the app
+
+iOS share extensions cannot open other apps (`extensionContext.open` returns `false`, proven in OpenWith Music). The extension only captures: it accepts a URL, or plain text from which the first `http(s)` URL is taken (none over 8 KB), stores it in the App Group, posts a local notification and closes. The wrapper app routes and dispatches; once it has a tapped notification's link, it clears the response and removes the notification, so the link is handled once and leaves Notification Center. This costs a tap versus opening the chosen app straight from the Share Sheet; we accept that rather than rely on the unsupported responder-chain trick.

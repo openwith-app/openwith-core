@@ -1,0 +1,12 @@
+name: Rule request
+description: A link format or app OpenWith should know.
+labels: [rule]
+body:
+  - type: textarea
+    attributes:
+      label: Example links
+      description: "One or more links of this format, and one that looks similar but shouldn't match. Use public places (a landmark, a shop), never your home or anyone else's."
+    validations: { required: true }
+  - type: input
+    attributes:
+      label: Target app and its URL scheme docs (if it is a new target)

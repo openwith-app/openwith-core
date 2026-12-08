@@ -1,0 +1,77 @@
+{
+  "expand": [
+    {
+      "id": "apple-maps-short",
+      "prefixes": ["maps.apple/p"],
+      "path": "[\\w.~-]+",
+      "opensIn": "apple-maps",
+      "examples": ["https://maps.apple/p/Abc.Def-123", "https://maps.apple/p/bH_9MB3~JjGrFC"]
+    }
+  ],
+  "sources": [
+    {
+      "id": "apple-maps",
+      "kind": "place",
+      "pattern": "^https?://maps\\.apple\\.com/(?:place)?\\?(?=(?:.*&)?(?:ll|coordinate)=(?<lat>-?\\d{1,3}(?:\\.\\d+)?),(?<lng>-?\\d{1,3}(?:\\.\\d+)?))(?=(?:(?:.*&)?(?:q|name)=(?<name>[^&#]*))?)",
+      "examples": [
+        {
+          "input": "https://maps.apple.com/?ll=37.7955,-122.3937&q=Ferry%20Building",
+          "expect": {
+            "name": "Ferry Building",
+            "lat": "37.7955",
+            "lng": "-122.3937"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/?q=Dinner&ll=37.7955,-122.3937&z=15",
+          "expect": {
+            "name": "Dinner",
+            "lat": "37.7955",
+            "lng": "-122.3937"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/place?coordinate=51.5007,-0.1246&name=Big+Ben",
+          "expect": {
+            "name": "Big Ben",
+            "lat": "51.5007",
+            "lng": "-0.1246"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/?ll=48.8584,2.2945",
+          "expect": {
+            "lat": "48.8584",
+            "lng": "2.2945"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/place?address=Bahnhofstrasse%201,%208001%20Z%C3%BCrich,%20Switzerland&coordinate=47.367327,8.539875&name=Bahnhofstrasse%201&map=explore",
+          "expect": {
+            "name": "Bahnhofstrasse 1",
+            "lat": "47.367327",
+            "lng": "8.539875"
+          }
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "apple-maps",
+      "name": "Apple Maps",
+      "kind": "place",
+      "app": "maps://?ll={lat},{lng}&q={name}",
+      "web": "https://maps.apple.com/?ll={lat},{lng}&q={name}",
+      "docs": "https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/MapLinks/MapLinks.html"
+    },
+    {
+      "id": "apple-maps-search",
+      "name": "Apple Maps",
+      "kind": "place-search",
+      "app": "maps://?q={query}",
+      "web": "https://maps.apple.com/?q={query}",
+      "docs": "https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/MapLinks/MapLinks.html"
+    }
+  ]
+}

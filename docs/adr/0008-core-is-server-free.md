@@ -1,0 +1,3 @@
+# The core is server-free; analytics belong to each wrapper
+
+Everything in `@openwith/core` runs on device or as static JavaScript, and Tier 1 web fallback pages are static files. Any server (stored lists, API keys or token signing) belongs to a single wrapper and lives outside the MIT core. The core has no analytics; a wrapper may count events as aggregate name+date only, with no URLs, coordinates or identifiers, disclosed in its privacy label. The Magic Link carries the source link in the URL fragment so it never reaches a server; `readMagicLink` reads nothing else, so a query-string copy (`?u=`), which would reach a server, never works.

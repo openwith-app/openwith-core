@@ -1,0 +1,12 @@
+{
+  "kinds": {
+    "place": {
+      "required": ["lat", "lng"],
+      "optional": ["name"]
+    },
+    "place-search": {
+      "required": ["query"]
+    }
+  },
+  "apps": ["apple-maps", "google-maps", "organic-maps", "osmand", "waze", "openstreetmap", "gpx"]
+}

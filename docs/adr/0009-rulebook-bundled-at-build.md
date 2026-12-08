@@ -1,0 +1,3 @@
+# The Rulebook is bundled at build time
+
+Wrappers and web pages ship the Rulebook version they were built with; nothing is fetched at runtime. A remote Rulebook would add a network call to every launch and let whoever controls the file redirect users' links. New rules wait for an App Store release. The file carries `"version": 1`; the engine refuses an unknown major version. The package follows strict SemVer: adding rules bumps the minor, schema changes bump the major; before 1.0.0, breaking changes bump the minor. Wrappers pin a release tag (`vX.Y.Z`), so a core change reaches an app only through a version bump that passes the app's checks.

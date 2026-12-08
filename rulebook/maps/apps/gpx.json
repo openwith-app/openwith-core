@@ -1,0 +1,11 @@
+{
+  "targets": [
+    {
+      "id": "gpx",
+      "name": "GPX file",
+      "kind": "place",
+      "file": "gpx",
+      "docs": "https://www.topografix.com/gpx.asp"
+    }
+  ]
+}

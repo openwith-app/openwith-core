@@ -1,0 +1,8 @@
+name: Question
+description: Anything else.
+labels: [question]
+body:
+  - type: textarea
+    attributes:
+      label: Question
+    validations: { required: true }

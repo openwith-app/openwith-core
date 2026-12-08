@@ -1,0 +1,273 @@
+{
+  "$schema": "./openwith-rules.schema.json",
+  "version": 1,
+  "kinds": {
+    "place": {
+      "required": [
+        "lat",
+        "lng"
+      ],
+      "optional": [
+        "name"
+      ]
+    },
+    "place-search": {
+      "required": [
+        "query"
+      ]
+    }
+  },
+  "expand": [
+    {
+      "id": "apple-maps-short",
+      "prefixes": [
+        "maps.apple/p"
+      ],
+      "path": "[\\w.~-]+",
+      "opensIn": "apple-maps",
+      "examples": [
+        "https://maps.apple/p/Abc.Def-123",
+        "https://maps.apple/p/bH_9MB3~JjGrFC"
+      ]
+    },
+    {
+      "id": "google-maps-short",
+      "prefixes": [
+        "maps.app.goo.gl",
+        "goo.gl/maps"
+      ],
+      "path": "[\\w-]+",
+      "opensIn": "google-maps",
+      "examples": [
+        "https://maps.app.goo.gl/AbC123xyz9",
+        "https://goo.gl/maps/AbC123"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "apple-maps",
+      "kind": "place",
+      "pattern": "^https?://maps\\.apple\\.com/(?:place)?\\?(?=(?:.*&)?(?:ll|coordinate)=(?<lat>-?\\d{1,3}(?:\\.\\d+)?),(?<lng>-?\\d{1,3}(?:\\.\\d+)?))(?=(?:(?:.*&)?(?:q|name)=(?<name>[^&#]*))?)",
+      "examples": [
+        {
+          "input": "https://maps.apple.com/?ll=37.7955,-122.3937&q=Ferry%20Building",
+          "expect": {
+            "name": "Ferry Building",
+            "lat": "37.7955",
+            "lng": "-122.3937"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/?q=Dinner&ll=37.7955,-122.3937&z=15",
+          "expect": {
+            "name": "Dinner",
+            "lat": "37.7955",
+            "lng": "-122.3937"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/place?coordinate=51.5007,-0.1246&name=Big+Ben",
+          "expect": {
+            "name": "Big Ben",
+            "lat": "51.5007",
+            "lng": "-0.1246"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/?ll=48.8584,2.2945",
+          "expect": {
+            "lat": "48.8584",
+            "lng": "2.2945"
+          }
+        },
+        {
+          "input": "https://maps.apple.com/place?address=Bahnhofstrasse%201,%208001%20Z%C3%BCrich,%20Switzerland&coordinate=47.367327,8.539875&name=Bahnhofstrasse%201&map=explore",
+          "expect": {
+            "name": "Bahnhofstrasse 1",
+            "lat": "47.367327",
+            "lng": "8.539875"
+          }
+        }
+      ]
+    },
+    {
+      "id": "google-maps-pin",
+      "kind": "place",
+      "pattern": "^https?://(?:www\\.)?google\\.(?:[a-z]{2}|com(?:\\.[a-z]{2})?|co\\.[a-z]{2})/maps/place/(?<name>[^/]+)/(?=.*!3d(?<lat>-?\\d{1,3}(?:\\.\\d+)?)!4d(?<lng>-?\\d{1,3}(?:\\.\\d+)?))",
+      "examples": [
+        {
+          "input": "https://www.google.com/maps/place/Golden+Gate+Bridge/@37.8199286,-122.4782551,17z/data=!3m1!4b1!4m6!3m5!1s0x808586deffffffc3:0xcded139783705509!8m2!3d37.8199109!4d-122.4785598!16zL20vMDM1cDM?entry=ttu",
+          "expect": {
+            "name": "Golden Gate Bridge",
+            "lat": "37.8199109",
+            "lng": "-122.4785598"
+          }
+        },
+        {
+          "input": "https://www.google.co.uk/maps/place/Caf%C3%A9+Nero/@51.5,-0.12,17z/data=!4m6!3m5!8m2!3d51.5007292!4d-0.1246254",
+          "expect": {
+            "name": "Café Nero",
+            "lat": "51.5007292",
+            "lng": "-0.1246254"
+          }
+        }
+      ]
+    },
+    {
+      "id": "google-maps-view",
+      "kind": "place",
+      "pattern": "^https?://(?:www\\.)?google\\.(?:[a-z]{2}|com(?:\\.[a-z]{2})?|co\\.[a-z]{2})/maps/(?!.*!3d)(?:place/(?<name>[^/]+)/)?@(?<lat>-?\\d{1,3}(?:\\.\\d+)?),(?<lng>-?\\d{1,3}(?:\\.\\d+)?)",
+      "examples": [
+        {
+          "input": "https://www.google.com/maps/@37.8199286,-122.4782551,17z",
+          "expect": {
+            "lat": "37.8199286",
+            "lng": "-122.4782551"
+          }
+        },
+        {
+          "input": "https://www.google.com/maps/place/Alcatraz/@37.8267,-122.4230,15z",
+          "expect": {
+            "name": "Alcatraz",
+            "lat": "37.8267",
+            "lng": "-122.4230"
+          }
+        }
+      ]
+    },
+    {
+      "id": "google-maps-query",
+      "kind": "place",
+      "pattern": "^https?://(?:(?:www\\.)?google\\.(?:[a-z]{2}|com(?:\\.[a-z]{2})?|co\\.[a-z]{2})/maps(?:/search)?/?|maps\\.google\\.(?:[a-z]{2}|com(?:\\.[a-z]{2})?|co\\.[a-z]{2})/?)\\?(?:.*&)?(?:q|query)=(?<lat>-?\\d{1,3}(?:\\.\\d+)?)(?:,|%2C)(?<lng>-?\\d{1,3}(?:\\.\\d+)?)",
+      "examples": [
+        {
+          "input": "https://www.google.com/maps/search/?api=1&query=47.5951518,-122.3316393",
+          "expect": {
+            "lat": "47.5951518",
+            "lng": "-122.3316393"
+          }
+        },
+        {
+          "input": "https://maps.google.com/?q=37.7749%2C-122.4194",
+          "expect": {
+            "lat": "37.7749",
+            "lng": "-122.4194"
+          }
+        }
+      ]
+    },
+    {
+      "id": "google-maps-search",
+      "kind": "place-search",
+      "pattern": "^https?://maps\\.google\\.(?:[a-z]{2}|com(?:\\.[a-z]{2})?|co\\.[a-z]{2})/?\\?(?:.*&)?q=(?!-?\\d{1,3}(?:\\.\\d+)?(?:,|%2C))(?<query>[^&#]+)",
+      "examples": [
+        {
+          "input": "https://maps.google.com?q=Ferry+Building,+1+Ferry+Building,+San+Francisco,+CA+94111&ftid=0x808f:0x3c4d&entry=gps",
+          "expect": {
+            "query": "Ferry Building, 1 Ferry Building, San Francisco, CA 94111"
+          }
+        },
+        {
+          "input": "https://maps.google.ch/?ftid=0x1:0x2&q=Caf%C3%A9+Odeon,+Limmatquai+2,+Z%C3%BCrich",
+          "expect": {
+            "query": "Café Odeon, Limmatquai 2, Zürich"
+          }
+        }
+      ]
+    },
+    {
+      "id": "openstreetmap-marker",
+      "kind": "place",
+      "pattern": "^https?://(?:www\\.)?openstreetmap\\.org/[^#]*[?&]mlat=(?<lat>-?\\d{1,3}(?:\\.\\d+)?)&mlon=(?<lng>-?\\d{1,3}(?:\\.\\d+)?)",
+      "examples": [
+        {
+          "input": "https://www.openstreetmap.org/?mlat=51.5007&mlon=-0.1246#map=17/51.5007/-0.1246",
+          "expect": {
+            "lat": "51.5007",
+            "lng": "-0.1246"
+          }
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "id": "apple-maps",
+      "name": "Apple Maps",
+      "kind": "place",
+      "app": "maps://?ll={lat},{lng}&q={name}",
+      "web": "https://maps.apple.com/?ll={lat},{lng}&q={name}",
+      "docs": "https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/MapLinks/MapLinks.html"
+    },
+    {
+      "id": "apple-maps-search",
+      "name": "Apple Maps",
+      "kind": "place-search",
+      "app": "maps://?q={query}",
+      "web": "https://maps.apple.com/?q={query}",
+      "docs": "https://developer.apple.com/library/archive/featuredarticles/iPhoneURLScheme_Reference/MapLinks/MapLinks.html"
+    },
+    {
+      "id": "google-maps",
+      "name": "Google Maps",
+      "kind": "place",
+      "app": "comgooglemaps://?q={lat},{lng}",
+      "web": "https://www.google.com/maps/search/?api=1&query={lat},{lng}",
+      "docs": "https://developers.google.com/maps/documentation/urls/ios-urlscheme"
+    },
+    {
+      "id": "google-maps-search",
+      "name": "Google Maps",
+      "kind": "place-search",
+      "app": "comgooglemaps://?q={query}",
+      "web": "https://www.google.com/maps/search/?api=1&query={query}",
+      "docs": "https://developers.google.com/maps/documentation/urls/ios-urlscheme"
+    },
+    {
+      "id": "organic-maps",
+      "name": "Organic Maps",
+      "kind": "place",
+      "app": "om://map?v=1&ll={lat},{lng}&n={name}",
+      "docs": "https://github.com/organicmaps/organicmaps"
+    },
+    {
+      "id": "organic-maps-search",
+      "name": "Organic Maps",
+      "kind": "place-search",
+      "app": "om://search?query={query}",
+      "docs": "https://github.com/organicmaps/organicmaps"
+    },
+    {
+      "id": "osmand",
+      "name": "OsmAnd",
+      "kind": "place",
+      "app": "osmandmaps://?lat={lat}&lon={lng}&z=16&title={name}",
+      "web": "https://osmand.net/map?pin={lat},{lng}#16/{lat}/{lng}",
+      "docs": "https://github.com/osmandapp/OsmAnd"
+    },
+    {
+      "id": "waze",
+      "name": "Waze",
+      "kind": "place",
+      "app": "waze://?ll={lat},{lng}",
+      "web": "https://www.waze.com/ul?ll={lat},{lng}",
+      "docs": "https://developers.google.com/waze/deeplinks"
+    },
+    {
+      "id": "waze-search",
+      "name": "Waze",
+      "kind": "place-search",
+      "app": "waze://?q={query}",
+      "web": "https://www.waze.com/ul?q={query}",
+      "docs": "https://developers.google.com/waze/deeplinks"
+    },
+    {
+      "id": "gpx",
+      "name": "GPX file",
+      "kind": "place",
+      "file": "gpx",
+      "docs": "https://www.topografix.com/gpx.asp"
+    }
+  ]
+}

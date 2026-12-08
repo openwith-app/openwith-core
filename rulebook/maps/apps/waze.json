@@ -1,0 +1,20 @@
+{
+  "targets": [
+    {
+      "id": "waze",
+      "name": "Waze",
+      "kind": "place",
+      "app": "waze://?ll={lat},{lng}",
+      "web": "https://www.waze.com/ul?ll={lat},{lng}",
+      "docs": "https://developers.google.com/waze/deeplinks"
+    },
+    {
+      "id": "waze-search",
+      "name": "Waze",
+      "kind": "place-search",
+      "app": "waze://?q={query}",
+      "web": "https://www.waze.com/ul?q={query}",
+      "docs": "https://developers.google.com/waze/deeplinks"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "sources": [
+    {
+      "id": "openstreetmap-marker",
+      "kind": "place",
+      "pattern": "^https?://(?:www\\.)?openstreetmap\\.org/[^#]*[?&]mlat=(?<lat>-?\\d{1,3}(?:\\.\\d+)?)&mlon=(?<lng>-?\\d{1,3}(?:\\.\\d+)?)",
+      "examples": [
+        {
+          "input": "https://www.openstreetmap.org/?mlat=51.5007&mlon=-0.1246#map=17/51.5007/-0.1246",
+          "expect": {
+            "lat": "51.5007",
+            "lng": "-0.1246"
+          }
+        }
+      ]
+    }
+  ]
+}
