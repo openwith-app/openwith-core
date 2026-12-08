@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import examples from '../src/first-link.examples.json' with { type: 'json' };
-import { MAX_LINK_LENGTH } from '../src/links.ts';
+import { MAX_LINK_LENGTH, TRAILING } from '../src/links.ts';
 import { USER_AGENT } from '../src/route-source-link.ts';
 import { SLOT_KEY, takeResponse, takeSlot } from './capture.ts';
 
@@ -47,10 +47,14 @@ const raw = (name: string) => swift.match(new RegExp(`static let ${name} = #"(.*
 
 test('the share extension keeps the same first link as firstLink (source guard: same patterns, same examples)', () => {
   const link = raw('linkPattern');
-  const trailing = raw('trailingPattern');
-  assert.ok(link && trailing, 'patterns not found in ShareViewController.swift');
+  assert.ok(link, 'linkPattern not found in ShareViewController.swift');
+  assert.ok(swift.includes(`static let trailing = "${TRAILING}"`), 'the same trailing punctuation as TRAILING');
   assert.ok(link.includes('\\uFEFF'), 'ICU, unlike JavaScript, does not count U+FEFF as a space');
-  const swiftFirstLink = (text: string) => text.match(new RegExp(link, 'i'))?.[0].replace(new RegExp(trailing), '') ?? null;
+  const swiftFirstLink = (text: string) => {
+    let s = text.match(new RegExp(link, 'i'))?.[0];
+    while (s && TRAILING.includes(s.at(-1) as string)) s = s.slice(0, -1);
+    return s ?? null;
+  };
   for (const ex of examples) assert.equal(swiftFirstLink(ex.text), ex.link, JSON.stringify(ex.text));
 });
 

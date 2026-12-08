@@ -5,9 +5,16 @@ export const MAX_LINK_LENGTH = 8192;
 
 /** The first http(s) link in shared text, without trailing punctuation; the share extension keeps the same (first-link.examples.json). */
 export function firstLink(text: string): string | null {
-  const link = text.match(/https?:\/\/[^\s\uFEFF<>"'`]+/i)?.[0].replace(/[.,;:!?)\]}]+$/, '');
-  return link && link.length <= MAX_LINK_LENGTH ? link : null;
+  const match = text.match(/https?:\/\/[^\s\uFEFF<>"'`]+/i)?.[0];
+  if (!match) return null;
+  let end = match.length; // a loop, not a regex: stripping a long run of punctuation stays linear
+  while (end > 0 && TRAILING.includes(match[end - 1])) end--;
+  const link = match.slice(0, end);
+  return link.length <= MAX_LINK_LENGTH ? link : null;
 }
+
+/** Punctuation that ends a sentence rather than a link. */
+export const TRAILING = '.,;:!?)]}';
 
 /** A Magic Link: the source link rides in the fragment, which browsers never send to the server (ADR 0008). */
 export const magicLink = (sourceLink: string, origin: string) => `${origin}/o#u=${encodeURIComponent(sourceLink)}`;

@@ -7,12 +7,13 @@ import UserNotifications
 class ShareViewController: UIViewController {
   // Same patterns as firstLink() in src/links.ts; expo/capture.test.ts runs both against the shared examples.
   static let linkPattern = #"https?://[^\s\uFEFF<>"'`]+"#
-  static let trailingPattern = #"[.,;:!?)\]}]+$"#
+  static let trailing = ".,;:!?)]}" // TRAILING in src/links.ts
   static let maxLinkLength = 8192 // MAX_LINK_LENGTH in src/links.ts
 
   static func firstLink(in text: String) -> String? {
     guard let r = text.range(of: linkPattern, options: [.regularExpression, .caseInsensitive]) else { return nil }
-    let link = String(text[r]).replacingOccurrences(of: trailingPattern, with: "", options: .regularExpression)
+    var link = String(text[r])
+    while let c = link.last, trailing.contains(c) { link.removeLast() } // a loop, not a regex: stays linear
     return link.utf16.count <= maxLinkLength ? link : nil
   }
 
