@@ -23,4 +23,3 @@ Open-source core behind the OpenWith suite. Start with `GLOSSARY.md` (use its te
 - **Merges:** squash only; the PR title (plain, imperative) is the commit message.
 - No generated-by footers or co-author trailers in commits or PRs.
 - Docs change in the same commit as the code they describe.
-- `docs/private/` is gitignored and never published.

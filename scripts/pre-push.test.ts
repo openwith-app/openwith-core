@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 // CI has no git identity: name one, and fail loudly if the commit isn't made.
@@ -18,7 +21,9 @@ const commitAs = (env: Record<string, string>, ...messages: string[]) => {
   assert.match(r.stdout, /^[0-9a-f]{40}$/m, r.stderr);
   return r.stdout.trim();
 };
-const prePush = (line: string) => spawnSync('sh', ['.githooks/pre-push'], { input: `${line}\n`, encoding: 'utf8' });
+// The maintainer's own private-terms list stays out of the tests: each test names its own (none by default).
+const prePush = (line: string, terms = '/nonexistent') =>
+  spawnSync('sh', ['.githooks/pre-push'], { input: `${line}\n`, encoding: 'utf8', env: { ...process.env, PRIVATE_TERMS: terms } });
 
 test('pre-push refuses a commit that is not the checked-out one, since the check runs on the working tree', () => {
   const other = commit('not checked out'); // works in CI's shallow clone too
@@ -46,4 +51,15 @@ test('pre-push refuses a non-noreply committer email, not just the author', () =
   const r = prePush(`refs/heads/x ${sha} refs/heads/x ${'0'.repeat(40)}`);
   assert.equal(r.status, 1);
   assert.match(r.stdout, /non-noreply/);
+});
+
+test('pre-push refuses a line from the private-terms list, in any case, and ignores comments', () => {
+  const terms = join(mkdtempSync(join(tmpdir(), 'terms-')), 'private-terms');
+  writeFileSync(terms, '# a comment\n\nSecret Name\n');
+  const sha = commit('Mention secret name');
+  const r = prePush(`refs/heads/x ${sha} refs/heads/x ${'0'.repeat(40)}`, terms);
+  assert.equal(r.status, 1);
+  assert.match(r.stdout, /private-terms/);
+  writeFileSync(terms, '# only a comment\n');
+  assert.doesNotMatch(prePush(`refs/heads/x ${sha} refs/heads/x ${'0'.repeat(40)}`, terms).stdout, /private-terms/);
 });
