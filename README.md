@@ -16,7 +16,7 @@ its links can be read without fetching a page ([ADR 0004](docs/adr/0004-sources-
 Not on npm yet. Pin a release tag:
 
 ```sh
-npm install github:openwith-app/openwith-core#v0.1.0
+npm install github:openwith-app/openwith-core#v0.1.1
 ```
 
 The package ships TypeScript source: use it through a bundler (Metro, esbuild, Vite), not from plain Node.
