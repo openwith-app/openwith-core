@@ -38,7 +38,7 @@ test('a tapped notification is handled once: iOS forgets the response and the no
   assert.deepEqual(calls, ['clear', 'dismiss N1']);
   assert.equal((await takeResponse(response('tap'), notifications))?.choose, false);
   assert.equal(await takeResponse(null, notifications), null);
-  const other = { ...response('tap'), notification: { request: { identifier: 'N2', content: { data: {} } } } };
+  const other = { ...response('tap'), notification: { request: { identifier: 'N2', content: {} } } };
   assert.equal(await takeResponse(other, notifications), null, "another notification's response is not ours");
 });
 
