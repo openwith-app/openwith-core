@@ -1,6 +1,6 @@
 #!/bin/sh
 # The gate before anything leaves this machine: only noreply author and committer emails, no co-author trailers or
-# generated-by footers, then npm run check.
+# generated-by footers, no line from your own untracked .git/info/private-terms list, then npm run check.
 # The maintainer's hook, not a contributor rule: turn it on with `git config core.hooksPath .githooks`. CI runs
 # `npm run check` on every pull request.
 z=0000000000000000000000000000000000000000
@@ -15,6 +15,16 @@ while read -r ref local _ remote; do
   bad=$(git log --format='%h' -i -E --grep='^co-authored-by:' --grep='^[^a-z0-9]*generated (with|by)' $range)
   if [ -n "$bad" ]; then
     echo "Push blocked: commits with a co-author trailer or generated-by footer:"; echo "$bad"; exit 1
+  fi
+  # Optional: your own untracked list of strings that must never be pushed (one per line, # comments; PRIVATE_TERMS
+  # overrides the path).
+  terms=${PRIVATE_TERMS:-$(git rev-parse --git-path info/private-terms)}
+  if [ -s "$terms" ]; then
+    pats=$(sed '/^[[:space:]]*$/d;/^#/d' "$terms")
+    [ -n "$pats" ] && bad=$(git log -p --format='%h %B' $range | grep -v '^-' | grep -i -F -e "$pats") || bad=
+    if [ -n "$bad" ]; then
+      echo "Push blocked: a line matches $terms:"; echo "$bad"; exit 1
+    fi
   fi
   # The check runs on the working tree, so it must be what is pushed.
   if [ "$(git rev-parse "$local^{commit}")" != "$head" ] || [ -n "$(git status --porcelain --untracked-files=no)" ]; then
