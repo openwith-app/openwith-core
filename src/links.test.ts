@@ -10,6 +10,12 @@ test('firstLink ignores a link longer than 8 KB: no real map link is, and a huge
   assert.equal(firstLink(`see ${link(8193)}`), null);
 });
 
+test('firstLink stays fast on a long run of punctuation inside a link (no regex backtracking)', () => {
+  const start = performance.now();
+  assert.equal(firstLink(`https://a${'!'.repeat(100_000)}x`), null);
+  assert.ok(performance.now() - start < 1000);
+});
+
 test('firstLink takes the first http(s) link out of shared text (examples shared with the share extension)', () => {
   for (const { text, link } of examples) assert.equal(firstLink(text), link, JSON.stringify(text));
 });
