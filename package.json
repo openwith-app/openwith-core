@@ -19,9 +19,9 @@
     "rulebook": "node scripts/rulebook.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
-    "@types/node": "^22.20.7",
-    "typescript": "~7.0.2"
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "^22.20.8",
+    "typescript": "~7.1.2"
   },
   "repository": {
     "type": "git",
